@@ -1,0 +1,844 @@
+{
+  "name": "Automated SEO Article Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM",
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "3bdf3445-1f7a-47f0-b058-64bffad7fc63",
+      "name": "New Row Added to Sheet",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -768
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "a3YwfLpeYbMluWQV",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "driveFolderName",
+              "value": "AI SEO Articles",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "errorsSheetName",
+              "value": "Errors",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7d880254-0617-4d78-844e-b57ebf67ba09",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -192,
+        -752
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Completed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e67b5a3c-c72c-4e52-88f1-4ae7590c9bdb",
+      "name": "Check if Status is Pending",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        -448
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Analyze the following article title and keyword:\n\nTitle: {{ $json.Title }}\nKeyword: {{ $json.Keyword }}\n\nGenerate:\n1. 5 related keywords\n2. 3 subtopics to cover\n3. 3 frequently asked questions (FAQs)\n\nReturn the result as a JSON object with keys: relatedKeywords (array), subtopics (array), faqs (array)."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "ffb5d5a0-bc62-4b07-88ad-c3cdbe45db3e",
+      "name": "Keyword & Topic Enhancement",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -528
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "l2KrNg70AuJxkkvG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a comprehensive, SEO-optimized long-form article based on the following:\nTitle:{{ $('Check if Status is Pending').item.json.Title }}\nMain Keyword:{{ $('Check if Status is Pending').item.json.Keyword }}\n \nRelated Keywords: {{ $json.response }}\n\nStructure the article with:\n- Meta Title (max 60 characters)\n- Meta Description (max 155 characters)\n- Article Title (H1)\n- Introduction (2-3 paragraphs)\n- 3-5 H2 sections with H3 subtopics and bullet points\n- Conclusion\n\nUse proper Markdown formatting. Make it engaging, informative, and optimized for search engines. Aim for 2000+ words."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b8cf7ce9-a6fc-4e50-99c0-361f6bf7c572",
+      "name": "Main Article Generator",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        640,
+        -544
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "l2KrNg70AuJxkkvG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a content generation model. \nAnalyze the article content below and generate metadata and social posts.\n\nArticle:\n{{ $json.article }}\n\nReturn only a valid JSON object with these exact keys:\nmetaTitle, metaDescription, tweet, linkedinPost\n\nRules:\n- The output must be valid JSON.\n- Do NOT include the word “text”, “content”, or any labels.\n- Do NOT wrap in markdown, quotes, or code blocks.\n- Output just one JSON object, nothing else.\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "705ec377-3bd6-45f3-a51c-1b52e05e8465",
+      "name": "Metadata & Social Content Generator",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        -560
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "l2KrNg70AuJxkkvG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get data directly from input (already parsed)\nconst input = $json;\n\n// Extract safely\nconst metaTitle = input.metaTitle || '';\nconst metaDescription = input.metaDescription || '';\nconst tweet = input.tweet || '';\nconst linkedinPost = input.linkedinPost || '';\nconst article = input.article || '';\n\n// Return clean structured output\nreturn {\n  json: {\n    metaTitle,\n    metaDescription,\n    tweet,\n    linkedinPost,\n    article,\n    rawResponse: input, // optional for debugging\n  }\n};\n"
+      },
+      "id": "bc106220-bab2-4fd0-8520-8bf1041d5b23",
+      "name": "Parse Metadata JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        -560
+      ]
+    },
+    {
+      "parameters": {
+        "folderId": "=1QiRGC0epnE64Fc23tOcEYVgioDiJQLgV",
+        "title": "={{ $('New Row Added to Sheet').item.json.Title }} - SEO Article"
+      },
+      "id": "22673ca5-7a37-4f31-ba8b-29cd27ac95cb",
+      "name": "Create Google Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        -560
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "QvUlxPJ4ca2dFImJ",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.documentId }}"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "id": "3dbd01c8-03ab-4d3c-b43e-e836b4bbb6ac",
+      "name": "Export Doc as PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        480,
+        32
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "zv6dIjtEb1YU41ni",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('New Row Added to Sheet').item.json.Title }}.pdf",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "=1QiRGC0epnE64Fc23tOcEYVgioDiJQLgV",
+          "mode": "id"
+        },
+        "options": {
+          "simplifyOutput": false
+        }
+      },
+      "id": "a1362d9c-d063-41ab-9d38-b18341514df2",
+      "name": "Upload PDF to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        784,
+        -16
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "zv6dIjtEb1YU41ni",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM",
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Completed",
+            "Drive Link": "={{ $json.webViewLink }}",
+            "Meta Title": "={{ $('Parse Metadata JSON').item.json.metaTitle }}",
+            "Meta Description": "={{ $('Parse Metadata JSON').item.json.metaDescription }}",
+            "Tweet": "={{ $('Parse Metadata JSON').item.json.tweet }}",
+            "LinkedIn Post": "={{ $('Parse Metadata JSON').item.json.linkedinPost }}",
+            "Title": "={{ $('New Row Added to Sheet').item.json.Title }}",
+            "Keyword": "={{ $('New Row Added to Sheet').item.json.Keyword }}"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Keyword",
+              "displayName": "Keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Drive Link",
+              "displayName": "Drive Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Meta Title",
+              "displayName": "Meta Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Meta Description",
+              "displayName": "Meta Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tweet",
+              "displayName": "Tweet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Post",
+              "displayName": "LinkedIn Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "30b64b1b-ca8e-43ed-9557-bde6e6467f4e",
+      "name": "Update Sheet with Results",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EOyP82olRQCvlrpe",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "manatf306@gmail.com",
+        "subject": "=SEO Article Generation Summary - {{ $now.format('YYYY-MM-DD') }}",
+        "message": "=✅ {{ $json.count }} new articles generated and uploaded today.\n\nWorkflow completed successfully.",
+        "options": {}
+      },
+      "id": "d18e86b1-7ee9-42f8-9d66-3dd5e9d7a32c",
+      "name": "Send Summary Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1680,
+        -64
+      ],
+      "webhookId": "0e20e9ff-8b80-4e7f-9ce2-25f01b93cc81",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HZYu50fqV8U6tK19",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "144cfc68-5081-4a89-bb06-4d2cdf4ec810",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -496,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM",
+          "mode": "list",
+          "cachedResultName": "SEO Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1MzZsmCi6waaflX-uYgJBCpdo79ho1Fg7h_hYxI0q7KM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "bad68895-c4ee-4a8b-ae4c-451231b74621",
+      "name": "Get Pending Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -288,
+        -288
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "EOyP82olRQCvlrpe",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { count: $input.all().length } }]"
+      },
+      "id": "96bb41b3-1242-4e58-8b9f-ef318e7fb4a3",
+      "name": "Count Completed Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the text response from Gemini node\nconst rawText = $json.content?.parts?.[0]?.text || '{}';\n\n// Try parsing the JSON inside the text\nlet parsed;\ntry {\n  parsed = JSON.parse(rawText);\n} catch (e) {\n  throw new Error('Failed to parse Gemini text: ' + e.message + '\\nRaw text: ' + rawText);\n}\n\n// Return structured JSON\nreturn parsed;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -528
+      ],
+      "id": "a7129b6d-1617-413d-831b-7fe1b0fe414d",
+      "name": "Format Topic Analyzer Output"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json[\"content\"]?.parts?.[0]?.text || \"\";\n\nfunction extract(label) {\n  const regex = new RegExp(`\\\\*\\\\*${label}:\\\\*\\\\*\\\\s*(.+)`);\n  const match = text.match(regex);\n  return match ? match[1].trim() : \"\";\n}\n\nreturn [{\n  metaTitle: extract(\"Meta Title\"),\n  metaDescription: extract(\"Meta Description\"),\n  article: text\n    .replace(/```markdown/g, \"\")\n    .replace(/```/g, \"\")\n    .trim()\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        -544
+      ],
+      "id": "5c404aa9-8f01-4c89-89f2-5a3f1a459d3f",
+      "name": "Extract Article Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get raw Gemini output (which is JSON-like text)\nconst raw = $json[\"content\"]?.parts?.[0]?.text || \"\";\n\n// Try to safely parse the text into JSON\nlet parsed = {};\ntry {\n  parsed = JSON.parse(raw);\n} catch (e) {\n  // If parsing fails, clean and try again\n  const cleaned = raw\n    .replace(/^text:/, \"\")\n    .replace(/```json|```/g, \"\")\n    .trim();\n  try {\n    parsed = JSON.parse(cleaned);\n  } catch (err) {\n    parsed = { error: \"Could not parse Gemini output\", raw: raw };\n  }\n}\n\n// ✅ Get the article from the \"Extract Article Data\" node\nconst articleText =\n  $node[\"Extract Article Data\"].json.article ||\n  parsed.article ||\n  \"\";\n\n// Return clean structured output\nreturn [\n  {\n    metaTitle: parsed.metaTitle || \"\",\n    metaDescription: parsed.metaDescription || \"\",\n    tweet: parsed.tweet || \"\",\n    linkedinPost: parsed.linkedinPost || \"\",\n    article: articleText\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        -560
+      ],
+      "id": "4af3ac43-2dad-44c4-9a04-8ce7c8790487",
+      "name": "Extract Meta & Social"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $('Create Google Doc').first().json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Parse Metadata JSON').item.json.article }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        -448
+      ],
+      "id": "559fd217-ce72-41c0-9e82-9932c9948a91",
+      "name": "Write text in document",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "QvUlxPJ4ca2dFImJ",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "manatf306@gmail.com",
+        "subject": "Article Skipped — Already Completed",
+        "message": "=Hi,  The article titled \"{{ $json.Title }}\" was skipped because its status is already marked as 'Completed' in the sheet.  Workflow stopped successfully without regenerating.  Timestamp: {{ $now }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        160,
+        -304
+      ],
+      "id": "d14ce128-9dfd-4ef3-96cd-f816b427ab6d",
+      "name": "Send a message",
+      "webhookId": "c0c3f61f-a8a9-40c7-a280-5d108e4b87a3",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HZYu50fqV8U6tK19",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "New Row Added to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Check if Status is Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Status is Pending": {
+      "main": [
+        [
+          {
+            "node": "Keyword & Topic Enhancement",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword & Topic Enhancement": {
+      "main": [
+        [
+          {
+            "node": "Format Topic Analyzer Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main Article Generator": {
+      "main": [
+        [
+          {
+            "node": "Extract Article Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Metadata & Social Content Generator": {
+      "main": [
+        [
+          {
+            "node": "Extract Meta & Social",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Metadata JSON": {
+      "main": [
+        [
+          {
+            "node": "Create Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Write text in document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Export Doc as PDF": {
+      "main": [
+        [
+          {
+            "node": "Upload PDF to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload PDF to Drive": {
+      "main": [
+        [
+          {
+            "node": "Update Sheet with Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Sheet with Results": {
+      "main": [
+        [
+          {
+            "node": "Count Completed Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Completed Articles": {
+      "main": [
+        [
+          {
+            "node": "Send Summary Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Pending Rows": {
+      "main": [
+        [
+          {
+            "node": "Check if Status is Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Topic Analyzer Output": {
+      "main": [
+        [
+          {
+            "node": "Main Article Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Article Data": {
+      "main": [
+        [
+          {
+            "node": "Metadata & Social Content Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Meta & Social": {
+      "main": [
+        [
+          {
+            "node": "Parse Metadata JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write text in document": {
+      "main": [
+        [
+          {
+            "node": "Export Doc as PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "hJDW6ZS4iCY7LcsT"
+  },
+  "versionId": "980ce703-e956-4e6f-b98f-eaa67e99b1ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "76805a458d45370a1d42be1715b47a808e5b870e26808d6c9d3e5fde662d16cb"
+  },
+  "id": "GyTIAl3nouszMt0O",
+  "tags": []
+}
